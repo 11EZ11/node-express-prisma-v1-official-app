@@ -51,6 +51,7 @@ router.get(
         Number(req.query.offset),
         Number(req.query.limit),
         req.user?.username as string,
+        req.query,
       );
       res.json(result);
     } catch (error) {

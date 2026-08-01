@@ -1,8 +1,10 @@
 import slugify from 'slugify';
+import { Prisma } from '@prisma/client';
 import prisma from '../../prisma/prisma-client';
 import HttpException from '../models/http-exception.model';
 import { findUserIdByUsername } from './auth.service';
 import profileMapper from '../utils/profile.utils';
+import { buildArticleFilters, buildTagFilter } from './article-filter.service';
 
 const buildFindAllQuery = (query: any, username: string | undefined) => {
   const queries: any = [];
@@ -60,15 +62,14 @@ const buildFindAllQuery = (query: any, username: string | undefined) => {
 };
 
 export const getArticles = async (query: any, username?: string) => {
-  const andQueries = buildFindAllQuery(query, username);
   const articlesCount = await prisma.article.count({
     where: {
-      AND: andQueries,
+      AND: buildFindAllQuery(query, username),
     },
   });
 
   const articles = await prisma.article.findMany({
-    where: { AND: andQueries },
+    where: { AND: buildArticleFilters(query, username) },
     orderBy: {
       createdAt: 'desc',
     },
@@ -109,22 +110,30 @@ export const getArticles = async (query: any, username?: string) => {
   };
 };
 
-export const getFeed = async (offset: number, limit: number, username: string) => {
+export const getFeed = async (offset: number, limit: number, username: string, query: any = {}) => {
   const user = await findUserIdByUsername(username);
 
-  const articlesCount = await prisma.article.count({
-    where: {
+  const feedQueries: Prisma.ArticleWhereInput[] = [
+    {
       author: {
         followedBy: { some: { id: user?.id } },
       },
+    },
+  ];
+
+  if ('tag' in query) {
+    feedQueries.push(buildTagFilter(query.tag));
+  }
+
+  const articlesCount = await prisma.article.count({
+    where: {
+      AND: feedQueries,
     },
   });
 
   const articles = await prisma.article.findMany({
     where: {
-      author: {
-        followedBy: { some: { id: user?.id } },
-      },
+      AND: feedQueries,
     },
     orderBy: {
       createdAt: 'desc',
