@@ -12,7 +12,7 @@ import {
   getFeed,
   unfavoriteArticle,
   updateArticle,
-} from '../services/article.service';
+} from '../services/posts';
 
 const router = Router();
 

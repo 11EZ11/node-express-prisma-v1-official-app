@@ -1,9 +1,5 @@
 import prismaMock from '../prisma-mock';
-import {
-  deleteComment,
-  favoriteArticle,
-  unfavoriteArticle,
-} from '../../src/services/article.service';
+import { deleteComment, favoriteArticle, unfavoriteArticle } from '../../src/services/posts';
 
 describe('ArticleService', () => {
   describe('deleteComment', () => {
