@@ -60,6 +60,46 @@ router.get(
 );
 
 /**
+ * Get saved articles
+ * @auth required
+ * @route {GET} /articles/saved
+ * @queryparam offset number of articles dismissed from the first one
+ * @queryparam limit number of articles returned
+ * @returns articles list of articles saved by the current user
+ */
+router.get(
+  '/articles/saved',
+  auth.required,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      res.json({
+        articles: [
+          {
+            slug: 'how-to-train-your-dragon-1',
+            title: 'How to train your dragon',
+            description: 'Ever wonder how?',
+            tagList: ['dragons', 'training'],
+            createdAt: '2021-11-04T09:22:14.000Z',
+            updatedAt: '2021-11-04T09:22:14.000Z',
+            favorited: false,
+            favoritesCount: 0,
+            author: {
+              username: 'jake',
+              bio: 'I work at statefarm',
+              image: 'https://api.realworld.io/images/smiley-cyrus.jpeg',
+              following: false,
+            },
+          },
+        ],
+        articlesCount: 1,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+/**
  * Create article
  * @route {POST} /articles
  * @bodyparam  title
